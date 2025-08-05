@@ -1,0 +1,139 @@
+import requests
+from bs4 import BeautifulSoup
+
+#URL do site de teste
+url = 'http://books.toscrape.com/'
+
+try:
+    #Simula um navegador web para evitar bloqueios
+    headers = {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+    }
+
+    response = requests.get(url, headers=headers)
+
+    if response.status_code == 200:
+        print('Requisição bem-sucedida! Extraindo informações dos livros...')
+        soup = BeautifulSoup(response.text, 'html.parser')
+
+        #Encontra todos os artigos (blocos de livros) na página
+        #Cada livro está dentro de uma tag <article> com a classe 'product_pod'
+        livros = soup.find_all('article', class_='product_pod')
+
+        if livros:
+            print(f'Encontrados {len(livros)} livros na página:')
+            print('---')
+            
+            # Itera sobre cada livro encontrado
+            for livro in livros:
+                #Extrai o título (está dentro de uma tag <h3>)
+                titulo_tag = livro.h3.a
+                titulo = titulo_tag['title'] if titulo_tag else 'Título não encontrado'
+
+                #Extrai o preço (está dentro de uma tag <p> com a classe 'price_color')
+                preco_tag = livro.find('p', class_='price_color')
+                preco = preco_tag.get_text().strip() if preco_tag else 'Preço não encontrado'
+
+                #Extrai a avaliação (está na classe da tag <p>)
+                #Exemplo: <p class="star-rating Three">
+                avaliacao_tag = livro.find('p', class_=lambda value: value and 'star-rating' in value)
+                avaliacao = avaliacao_tag['class'][1] if avaliacao_tag else 'Avaliação não encontrada'
+                
+                #Imprime os resultados
+                print(f"Título: {titulo}")
+                print(f"Preço: {preco}")
+                print(f"Avaliação: {avaliacao}")
+                print('---')
+        else:
+            print('Nenhum livro encontrado na página.')
+
+    else:
+        print(f'Erro ao acessar a página. Status code: {response.status_code}.')
+
+except requests.exceptions.RequestException as e:
+    print(f'Ocorreu um erro ao fazer a requisição: {e}')
+
+
+Requisição bem-sucedida! Extraindo informações dos livros...
+Encontrados 20 livros na página:
+---
+Título: A Light in the Attic
+Preço: Â£51.77
+Avaliação: Three
+---
+Título: Tipping the Velvet
+Preço: Â£53.74
+Avaliação: One
+---
+Título: Soumission
+Preço: Â£50.10
+Avaliação: One
+---
+Título: Sharp Objects
+Preço: Â£47.82
+Avaliação: Four
+---
+Título: Sapiens: A Brief History of Humankind
+Preço: Â£54.23
+Avaliação: Five
+---
+Título: The Requiem Red
+Preço: Â£22.65
+Avaliação: One
+---
+Título: The Dirty Little Secrets of Getting Your Dream Job
+Preço: Â£33.34
+Avaliação: Four
+---
+Título: The Coming Woman: A Novel Based on the Life of the Infamous Feminist, Victoria Woodhull
+Preço: Â£17.93
+Avaliação: Three
+---
+Título: The Boys in the Boat: Nine Americans and Their Epic Quest for Gold at the 1936 Berlin Olympics
+Preço: Â£22.60
+Avaliação: Four
+---
+Título: The Black Maria
+Preço: Â£52.15
+Avaliação: One
+---
+Título: Starving Hearts (Triangular Trade Trilogy, #1)
+Preço: Â£13.99
+Avaliação: Two
+---
+Título: Shakespeare's Sonnets
+Preço: Â£20.66
+Avaliação: Four
+---
+Título: Set Me Free
+Preço: Â£17.46
+Avaliação: Five
+---
+Título: Scott Pilgrim's Precious Little Life (Scott Pilgrim #1)
+Preço: Â£52.29
+Avaliação: Five
+---
+Título: Rip it Up and Start Again
+Preço: Â£35.02
+Avaliação: Five
+---
+Título: Our Band Could Be Your Life: Scenes from the American Indie Underground, 1981-1991
+Preço: Â£57.25
+Avaliação: Three
+---
+Título: Olio
+Preço: Â£23.88
+Avaliação: One
+---
+Título: Mesaerion: The Best Science Fiction Stories 1800-1849
+Preço: Â£37.59
+Avaliação: One
+---
+Título: Libertarianism for Beginners
+Preço: Â£51.33
+Avaliação: Two
+---
+Título: It's Only the Himalayas
+Preço: Â£45.17
+Avaliação: Two
+---
